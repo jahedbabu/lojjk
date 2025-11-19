@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Coaching Center + Feedback & Payment System</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+<style>
+/* ---- Global Styles ---- */
+* {box-sizing:border-box; margin:0; padding:0;}
+body {
+    font-family:'Poppins',sans-serif;
+    background:#e0f7ff;
+    display:flex; justify-content:center; align-items:flex-start;
+    min-height:100vh;
+    padding:20px;
+}
+.page {
+    display:none; background:white;
+    padding:25px; border-radius:20px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.2);
+    width:100%; max-width:450px; text-align:center; position:relative;
+}
+h1,h2,h3,p {margin:10px 0;}
+
+/* ---- Inputs & Buttons ---- */
+input,textarea,select {
+    width:100%; padding:12px; margin:8px 0;
+    border:none; border-radius:10px; background:#e6f5ff;
+    font-size:16px;
+    transition:0.3s;
+}
+input:focus,textarea:focus,select:focus {
+    outline:none; box-shadow:0 0 8px #00bfff;
+}
+.btn {
+    width:100%; padding:12px;
+    background:#0099cc; border:none; border-radius:10px;
+    color:white; font-weight:bold; cursor:pointer; margin-top:10px;
+    font-size:16px; transition:0.3s;
+}
+.btn:hover {background:#0077aa; transform:translateY(-2px);}
+.rating span {font-size:30px; cursor:pointer; color:#999;}
+.recommend button {
+    background:#cceeff; border:none; border-radius:8px;
+    padding:8px 18px; margin:5px; cursor:pointer; font-size:16px;
+    transition:0.3s;
+}
+.recommend button:hover {background:#b3e5ff;}
+.tick {font-size:80px; color:#00bfff; margin-bottom:15px;}
+
+/* ---- Subject Buttons ---- */
+.subject-buttons {display:flex; flex-wrap:wrap; justify-content:center; margin:15px 0;}
+.subject-buttons button {flex:1 1 40%; margin:5px; padding:12px; border:none; border-radius:10px; background:#0099cc; color:white; cursor:pointer; font-size:16px;}
+.subject-buttons button:hover {background:#0077aa;}
+
+/* ---- Floating book animation ---- */
+.book-animation {font-size:60px; text-align:center; margin-top:20px; animation: float 2s infinite alternate;}
+@keyframes float {0% {transform: translateY(0);} 100% {transform: translateY(-15px);}}
+
+/* ---- Teacher Cards ---- */
+.teacher-list {margin-top:20px; text-align:left;}
+.teacher-card {
+    position:relative; background:white; margin:10px 0;
+    padding:15px; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.15);
+    border:2px solid #00bfff; transition:0.3s;
+}
+.teacher-card:hover {transform:scale(1.03); box-shadow:0 6px 15px rgba(0,0,0,0.25);}
+.teacher-card h3 {margin:0 0 5px 0; color:#006080;}
+.teacher-card p {margin:2px 0;}
+.teacher-card .book-btn {background:#00bfff; color:white; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; margin-top:5px; transition:0.3s;}
+.teacher-card .book-btn:hover {background:#0099cc;}
+
+/* ---- Admin Table ---- */
+.table-container {width: 100%; overflow-x: auto; overflow-y: auto; max-height:400px; border-radius:10px;}
+#feedbackTable, #paymentFeedbackTable {width:100%; border-collapse: collapse; word-wrap:break-word;}
+#feedbackTable th, #feedbackTable td, #paymentFeedbackTable th, #paymentFeedbackTable td {border:2px solid #00bfff; padding:8px; text-align:left;}
+#feedbackTable th, #paymentFeedbackTable th {background:#00bfff; color:white;}
+
+/* ---- Sign Up / Login Links ---- */
+.link-text {color:#0077aa; cursor:pointer; text-decoration:underline; margin-top:5px; display:block;}
+.link-text:hover {color:#004466;}
+
+/* ---- Responsive ---- */
+@media(max-width:500px){
+    .subject-buttons button {flex:1 1 100%;}
+    .teacher-card {font-size:14px;}
+    input,textarea,select{font-size:14px; padding:10px;}
+    .btn{font-size:14px; padding:10px;}
+    .rating span{font-size:25px;}
+}
+</style>
+</head>
+<body>
+
+<!-- Home Page -->
+<div id="tuitionHomePage" class="page" style="display:block;">
+    <div style="position:absolute; top:10px; left:15px; font-weight:bold; color:red; font-size:18px;">Be Good</div>
+    <div style="position:absolute; top:10px; right:15px; font-weight:bold; color:red; font-size:18px;">Do Good</div>
+    <h1>Modern Coaching Center</h1>
+    
+    <div class="subject-buttons">
+        <button onclick="showTeachers('science')">Science</button>
+        <button onclick="showTeachers('commerce')">Commerce</button>
+        <button onclick="showTeachers('arts')">Arts</button>
+        <button onclick="showTeachers('general')">General</button>
+        <button onclick="goToFeedback()">Feedback</button>
+        <button onclick="goToPayment()">Payment</button>
+    </div>
+
+    <div class="book-animation">📚</div>
+    <div class="teacher-list" id="teacherList"><p>Select a group to see teachers.</p></div>
+</div>
+
+<!-- Feedback Home -->
+<div id="feedbackHome" class="page">
+  <h1>Welcome to Modern Coaching OpinionBox 🎉</h1>
+  <p>Share your feedback to help us improve</p>
+  <button class="btn" onclick="goToStudentLogin()">Student Login</button>
+  <button class="btn" style="background:#0099cc;" onclick="goToAdminLogin()">Admin Login</button>
+  <button class="btn" style="background:#00aa00;" onclick="backToHome()">Back</button>
+</div>
+
+<!-- Student Register -->
+<div id="studentRegisterPage" class="page">
+  <h2>Student Registration</h2>
+  <input type="text" placeholder="Student Name" id="regName">
+  <input type="text" placeholder="Student ID" id="regID">
+  <input type="password" placeholder="Password" id="regPassword">
+  <button class="btn" onclick="registerStudent()">Register</button>
+  <p id="regSuccessMsg" style="color:green; font-weight:bold;"></p>
+  <span class="link-text" onclick="goToStudentLoginFromReg()">I have an account? Sign In</span>
+</div>
+
+<!-- Student Login / Feedback -->
+<div id="studentLoginPage" class="page">
+  <h2>Student Login</h2>
+  <input type="text" placeholder="Student ID" id="stuLoginID">
+  <input type="password" placeholder="Password" id="stuLoginPassword">
+  <button class="btn" onclick="studentLogin()">Sign In</button>
+  <span class="link-text" onclick="goToStudentRegisterFromLogin()">Sign Up</span>
+  <span class="link-text" onclick="forgotPassword()">Forgot Password?</span>
+</div>
+
+<!-- Student Feedback -->
+<div id="studentFeedbackPage" class="page">
+  <h2>Student Feedback Form</h2>
+  <input type="text" placeholder="Student Name" id="stuName" readonly>
+  <input type="text" placeholder="Class" id="stuClass">
+  <input type="text" placeholder="Teacher Name" id="stuTeacher">
+  <input type="text" placeholder="Subject" id="stuSubject">
+  <textarea rows="3" placeholder="Your Opinion" id="stuOpinion"></textarea>
+
+  <div class="rating">
+    <span onclick="selectStar(1)">⭐</span>
+    <span onclick="selectStar(2)">⭐</span>
+    <span onclick="selectStar(3)">⭐</span>
+    <span onclick="selectStar(4)">⭐</span>
+    <span onclick="selectStar(5)">⭐</span>
+  </div>
+  <p id="ratingMsg" style="color:#0077aa; font-weight:bold;"></p>
+
+  <div class="recommend">
+    <p>Would You Recommend Us?</p>
+    <button onclick="setRecommend('Yes')">Yes</button>
+    <button onclick="setRecommend('No')">No</button>
+  </div>
+  <p id="recommendMsg" style="color:#0077aa; font-weight:bold;"></p>
+
+  <button class="btn" onclick="submitStudentFeedback()">Submit</button>
+  <button class="btn" style="background:#ccc; color:#333;" onclick="backToFeedback()">Back</button>
+</div>
+
+<!-- Payment Page -->
+<div id="paymentPage" class="page">
+  <h2>Coaching Center Payment</h2>
+
+  <input type="text" placeholder="Student Name" id="payStuName">
+  <input type="text" placeholder="Student ID " id="payStuID">
+
+  <select id="payPackage">
+    <option value="">Select Package</option>
+    <option>January</option><option>February</option><option>March</option>
+    <option>April</option><option>May</option><option>June</option>
+    <option>July</option><option>August</option><option>September</option>
+    <option>October</option><option>November</option><option>December</option>
+    <option>Exam Fee</option>
+  </select>
+
+  <input type="text" placeholder="Bikash Number" id="payBikashNumber" value="Payment to Bikash:-01818501599" readonly>
+  <input type="number" placeholder="Amount Paid" id="payAmount">
+  <input type="number" placeholder="Last Digit of Your Bikash Transaction" id="payLastDigit">
+
+  <button class="btn" onclick="submitPayment()">Submit Payment</button>
+  <button class="btn" style="background:#ccc; color:#333;" onclick="backToHome()">Back</button>
+</div>
+
+<!-- Success Page -->
+<div id="successPage" class="page">
+  <div class="tick">✔</div>
+  <p style="font-size:18px;">Submitted Successfully!</p>
+  <button class="btn" onclick="backToHome()">Back to Home</button>
+</div>
+
+<!-- Admin Login -->
+<div id="adminLoginPage" class="page">
+  <h2>Admin Login</h2>
+  <input type="text" placeholder="Username" id="adminUsername">
+  <input type="password" placeholder="Password" id="adminPassword">
+  <button class="btn" onclick="adminLogin()">Sign In</button>
+  <button class="btn" style="background:#ccc; color:#333;" onclick="backToFeedback()">Back</button>
+</div>
+
+<!-- Admin Dashboard -->
+<div id="adminDashboardPage" class="page">
+  <h2>All Student Feedback</h2>
+  <div class="table-container">
+    <table id="feedbackTable">
+      <thead>
+        <tr>
+          <th>Name</th><th>Class</th><th>Teacher</th><th>Subject</th><th>Opinion</th><th>Rating</th><th>Recommend</th><th>Admitted</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <h3 style="margin-top:20px;">Payment Feedbacks</h3>
+  <div class="table-container">
+    <table id="paymentFeedbackTable">
+      <thead>
+        <tr>
+          <th>Name</th><th>ID No</th><th>Package</th><th>Bikash Number</th><th>Amount Paid</th><th>Last Digit</th>
+        </tr>
+      </thead>
+      <tbody id="paymentTableBody"></tbody>
+    </table>
+  </div>
+
+  <button class="btn" style="margin-top:10px;" onclick="backToFeedback()">Back to Feedback Home</button>
+</div>
+
+<script>
+/* ======= Local Storage ======= */
+let studentFeedbacks=[], paymentFeedbacks=[], registeredStudents=[];
+let selectedRating=0, recommendAnswer="", loggedInStudent=null;
+
+function saveToLocal(){
+    localStorage.setItem('studentFeedbacks', JSON.stringify(studentFeedbacks));
+    localStorage.setItem('paymentFeedbacks', JSON.stringify(paymentFeedbacks));
+    localStorage.setItem('registeredStudents', JSON.stringify(registeredStudents));
+}
+function loadFromLocal(){
+    studentFeedbacks = JSON.parse(localStorage.getItem('studentFeedbacks')||'[]');
+    paymentFeedbacks = JSON.parse(localStorage.getItem('paymentFeedbacks')||'[]');
+    registeredStudents = JSON.parse(localStorage.getItem('registeredStudents')||'[]');
+}
+window.onload=()=>loadFromLocal();
+
+/* ======= Hide All Pages ======= */
+function hideAll(){
+    ['tuitionHomePage','feedbackHome','studentLoginPage','studentRegisterPage','studentFeedbackPage','successPage','paymentPage','adminLoginPage','adminDashboardPage']
+    .forEach(id=>document.getElementById(id).style.display='none');
+}
+
+/* ======= Teachers Data ======= */
+const teachersData = {
+  science:[{name:"Ms. Chaity",subject:"Physics",time:"10:00-12:00"},
+           {name:"Ms. Sumaiya",subject:"Chemistry",time:"1:00-3:00"},
+           {name:"Ms. Rini",subject:"Biology",time:"3:30-5:30"},
+           {name:"Mr. Jahed",subject:"Higher Math",time:"5:30-7:30"}],
+  commerce:[{name:"Mr. Arun",subject:"Accounting",time:"10:00-12:00"},
+            {name:"Mr. Galib",subject:"Business Studies",time:"1:00-3:00"},
+            {name:"Mr.Nihal",subject:"General Science",time:"3:30-5:30"},
+            {name:"Ms. Sadia",subject:"Home Science",time:"5:30-7:30"}],
+  arts:[{name:"Mr. Dibbo",subject:"History",time:"10:00-12:00"},
+        {name:"Ms. Raisha",subject:"Geography",time:"1:00-3:00"},
+        {name:"Mr. Hasan",subject:"Civics",time:"3:30-5:30"},
+        {name:"Mr. Kamal",subject:"Political Science",time:"5:30-7:30"}],
+  general:[{name:"Mr. Manik",subject:"English",time:"10:00-12:00"},
+           {name:"Ms. Nabila",subject:"Bangla",time:"1:00-3:00"},
+           {name:"Mr. Rakib",subject:"ICT",time:"3:30-5:30"},
+           {name:"Mr. Amit",subject:"General Math",time:"5:30-7:30"}]
+};
+
+/* ======= Navigation Functions ======= */
+function showTeachers(subject){
+    hideAll();
+    document.getElementById('tuitionHomePage').style.display='block';
+    const listDiv=document.getElementById('teacherList'); 
+    listDiv.innerHTML='';
+    teachersData[subject].forEach(t=>{
+        const card=document.createElement('div'); card.className='teacher-card';
+        card.innerHTML=`<h3>${t.name}</h3><p>Subject: ${t.subject}</p><p>Time: ${t.time}</p>
+        <button class="book-btn" onclick="alert('Booking ${t.name}')">Book</button>`;
+        listDiv.appendChild(card);
+    });
+}
+function goToFeedback(){hideAll();document.getElementById('feedbackHome').style.display='block';}
+function goToStudentLogin(){hideAll();document.getElementById('studentLoginPage').style.display='block';}
+function goToAdminLogin(){hideAll();document.getElementById('adminLoginPage').style.display='block';}
+function backToHome(){hideAll();document.getElementById('tuitionHomePage').style.display='block';}
+function backToFeedback(){hideAll();document.getElementById('feedbackHome').style.display='block';}
+function goToPayment(){hideAll();document.getElementById('paymentPage').style.display='block';}
+
+/* ======= Student Registration ======= */
+function registerStudent(){
+    const name=document.getElementById('regName').value.trim();
+    const id=document.getElementById('regID').value.trim();
+    const pass=document.getElementById('regPassword').value.trim();
+    if(!name||!id||!pass){alert('Fill all fields'); return;}
+    if(registeredStudents.find(s=>s.id===id)){alert('ID already exists'); return;}
+    registeredStudents.push({name,id,password:pass});
+    saveToLocal();
+    document.getElementById('regSuccessMsg').innerText='Thank you! Registration Successful';
+}
+function goToStudentLoginFromReg(){hideAll();document.getElementById('studentLoginPage').style.display='block';}
+function goToStudentRegisterFromLogin(){hideAll();document.getElementById('studentRegisterPage').style.display='block';}
+function forgotPassword(){goToStudentRegisterFromLogin();}
+
+/* ======= Student Login ======= */
+function studentLogin(){
+    const id=document.getElementById('stuLoginID').value.trim();
+    const pass=document.getElementById('stuLoginPassword').value.trim();
+    const student=registeredStudents.find(s=>s.id===id && s.password===pass);
+    if(student){
+        loggedInStudent=student;
+        hideAll();
+        document.getElementById('studentFeedbackPage').style.display='block';
+        document.getElementById('stuName').value=student.name;
+    } else alert('Invalid ID or Password');
+}
+
+/* ======= Feedback Form ======= */
+function selectStar(n){selectedRating=n;document.querySelectorAll('.rating span').forEach((s,i)=>{s.style.color=i<n?'#FFD700':'#999'});}
+function setRecommend(ans){recommendAnswer=ans;}
+function escapeHtml(text){const map={"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"};return text.replace(/[&<>"']/g,m=>map[m]);}
+function submitStudentFeedback(){
+    const cls=document.getElementById('stuClass').value.trim();
+    const teacher=document.getElementById('stuTeacher').value.trim();
+    const subject=document.getElementById('stuSubject').value.trim();
+    const opinion=document.getElementById('stuOpinion').value.trim();
+    if(!cls||!teacher||!subject||!opinion||selectedRating===0||!recommendAnswer){alert('Fill all fields'); return;}
+    const feedback={id:Date.now(),name:escapeHtml(loggedInStudent.name),class:escapeHtml(cls),teacher:escapeHtml(teacher),subject:escapeHtml(subject),opinion:escapeHtml(opinion),rating:selectedRating,recommend:recommendAnswer};
+    studentFeedbacks.push(feedback); saveToLocal();
+    selectedRating=0; recommendAnswer='';
+    hideAll(); document.getElementById('successPage').style.display='block';
+}
+
+/* ======= Payment ======= */
+function submitPayment(){
+    const name=document.getElementById('payStuName').value.trim();
+    const id=document.getElementById('payStuID').value.trim();
+    const pack=document.getElementById('payPackage').value;
+    const bikash=document.getElementById('payBikashNumber').value;
+    const amount=document.getElementById('payAmount').value.trim();
+    const lastDigit=document.getElementById('payLastDigit').value.trim();
+    if(!name||!id||!pack||!amount||!lastDigit){alert('Fill all fields');return;}
+    paymentFeedbacks.push({id:Date.now(),name:id,studentID:id,package:pack,bikash,amount,lastDigit});
+    saveToLocal();
+    hideAll();document.getElementById('successPage').style.display='block';
+}
+
+/* ======= Admin ======= */
+function adminLogin(){
+    const u=document.getElementById('adminUsername').value;
+    const p=document.getElementById('adminPassword').value;
+    if(u==='admin' && p==='1234'){hideAll();document.getElementById('adminDashboardPage').style.display='block'; displayFeedbacks();}
+    else alert('Invalid credentials');
+}
+function displayFeedbacks(){
+    const tbody=document.querySelector('#feedbackTable tbody');
+    tbody.innerHTML='';
+    studentFeedbacks.forEach((f,idx)=>{
+        const row=tbody.insertRow();
+        row.innerHTML=`<td>${f.name}</td><td>${f.class}</td><td>${f.teacher}</td><td>${f.subject}</td><td>${f.opinion}</td>
+        <td>${f.rating}</td><td>${f.recommend}</td>
+        <td>✅</td>
+        <td><button onclick="deleteFeedback(${idx})">Delete</button></td>`;
+    });
+    const payTbody=document.getElementById('paymentTableBody');
+    payTbody.innerHTML='';
+    paymentFeedbacks.forEach(p=>{
+        const r=payTbody.insertRow();
+        r.innerHTML=`<td>${p.name}</td><td>${p.studentID}</td><td>${p.package}</td>
+        <td>${p.bikash}</td><td>${p.amount}</td><td>${p.lastDigit}</td>`;
+    });
+}
+function deleteFeedback(i){if(confirm('Delete this feedback?')){studentFeedbacks.splice(i,1); saveToLocal(); displayFeedbacks();}}
+</script>
+
+</body>
+</html>
